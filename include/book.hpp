@@ -1,18 +1,34 @@
 #pragma once
 
+#include <array>
 #include <format>
 #include <stdexcept>
 #include <string_view>
 
 namespace bookdb {
 
+using namespace std::string_view_literals;
+
 enum class Genre { Fiction, NonFiction, SciFi, Biography, Mystery, Unknown };
 
-// Ваш код для constexpr преобразования строк в enum::Genre и наоборот здесь
+constexpr std::array GenreDescriptions = {"Fiction"sv,   "NonFiction"sv, "SciFi"sv,
+                                          "Biography"sv, "Mystery"sv,    "Unknown"sv};
 
 constexpr Genre GenreFromString(std::string_view s) {
-    // Ваш код здесь
-    return Genre::Unknown;
+    const auto it = std::find(GenreDescriptions.cbegin(), GenreDescriptions.cend(), s);
+    if (it == GenreDescriptions.end()) {
+        throw std::logic_error{"Unsupported description of bookdb::Genre"};
+    }
+    const auto index = std::distance(GenreDescriptions.begin(), it);
+    return static_cast<Genre>(index);
+}
+
+constexpr std::string_view GenreToString(Genre g) {
+    const auto index = static_cast<size_t>(g);
+    if (index >= GenreDescriptions.size()) {
+        throw std::logic_error{"Unsupported bookdb::Genre"};
+    }
+    return GenreDescriptions[index];
 }
 
 struct Book {
@@ -25,31 +41,33 @@ struct Book {
     double rating;
     int read_count;
 
-    // Ваш код для конструкторов здесь
+    // clang-format off
+
+    // Конструктор, принимающий Genre в виде enum
+    constexpr Book(std::string_view title, std::string_view author, int year, 
+                   Genre genre, double rating, int read_count)
+        : author{author}, title{title}, year{year}, genre{genre}
+        , rating{rating}, read_count{read_count} 
+    {}
+    
+    // Конструктор, принимающий Genre в виде строки
+    constexpr Book(std::string_view title, std::string_view author, int year, 
+                   std::string_view genre, double rating, int read_count)
+        : author{author}, title{title}, year{year}, genre{GenreFromString(genre)}
+        , rating{rating}, read_count{read_count} 
+    {}
+
+    // clang-format on
 };
 }  // namespace bookdb
 
 namespace std {
+
 template <>
 struct formatter<bookdb::Genre, char> {
     template <typename FormatContext>
     auto format(const bookdb::Genre g, FormatContext &fc) const {
-        std::string genre_str;
-
-        // clang-format off
-        using bookdb::Genre;
-        switch (g) {
-            case Genre::Fiction:    genre_str = "Fiction"; break;
-            case Genre::Mystery:    genre_str = "Mystery"; break;
-            case Genre::NonFiction: genre_str = "NonFiction"; break;
-            case Genre::SciFi:      genre_str = "SciFi"; break;
-            case Genre::Biography:  genre_str = "Biography"; break;
-            case Genre::Unknown:    genre_str = "Unknown"; break;
-            default:
-                throw logic_error{"Unsupported bookdb::Genre"};
-            }
-        // clang-format on
-        return format_to(fc.out(), "{}", genre_str);
+        return format_to(fc.out(), "{}", GenreToString(g));
     }
 
     constexpr auto parse(format_parse_context &ctx) {
@@ -57,6 +75,17 @@ struct formatter<bookdb::Genre, char> {
     }
 };
 
-// Ваш код для std::formatter<Book> здесь
+template <>
+struct formatter<bookdb::Book, char> {
+    template <typename FormatContext>
+    auto format(const bookdb::Book b, FormatContext &fc) const {
+        return format_to(fc.out(), "Book<author : {}, title : {}, year : {}, genre : {}, rating : {}, read_count : {}>",
+                         b.author, b.title, b.year, b.genre, b.rating, b.read_count);
+    }
+
+    constexpr auto parse(format_parse_context &ctx) {
+        return ctx.begin();  // Просто игнорируем пользовательский формат
+    }
+};
 
 }  // namespace std
