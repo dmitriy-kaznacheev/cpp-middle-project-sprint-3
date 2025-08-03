@@ -10,28 +10,28 @@ namespace bookdb {
 
 // clang-format off
 
-auto YearBetween = [](int from, int to) {
+inline auto YearBetween = [](int from, int to) {
     return [from, to](const Book &book) { return from <= book.year && book.year <= to; };
 };
 
-auto RatingAbove = [](double rating) { 
+inline auto RatingAbove = [](double rating) { 
     return [rating](const Book &book) { return book.rating >= rating; }; 
 };
 
-auto GenreIs = [](std::string_view genre) {
+inline auto GenreIs = [](std::string_view genre) {
     return [genre](const Book &book) { return book.genre == GenreFromString(genre); };
 };
 
-auto all_of = [](auto &&...pred) { 
+inline auto all_of = [](auto &&...pred) { 
     return [&](const Book &book) { return (pred(book) && ...); }; 
 };
 
-auto any_of = [](auto &&...pred) { 
+inline auto any_of = [](auto &&...pred) { 
     return [&](const Book &book) { return (pred(book) || ...); }; 
 };
 
 template <BookIterator It, BookSentinel<It> Sent, BookPredicate Pred>
-auto filterBooks(const It first, const Sent last, const Pred pred) {
+inline auto filterBooks(const It first, const Sent last, const Pred pred) {
     std::vector<std::reference_wrapper<const Book>> res;
     std::copy_if(first, last, std::back_inserter(res), pred);
     return res;
