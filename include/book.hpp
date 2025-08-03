@@ -58,6 +58,8 @@ struct Book {
     {}
 
     // clang-format on
+
+    auto operator<=>(const Book &other) const = default;
 };
 }  // namespace bookdb
 

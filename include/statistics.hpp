@@ -45,7 +45,7 @@ auto calculateGenreRatings(const It first, const Sent last, Comparator comp = {}
 template <BookContainerLike T, typename BinaryOp = TransparentRatingSum>
 double calculateAverageRating(const BookDatabase<T> &cont, BinaryOp op = {}) {
     auto rating_amount = std::reduce(cont.cbegin(), cont.cend(), 0.0, op);
-    return rating_amount / cont.size();
+    return cont.empty() ? 0.0 : rating_amount / cont.size();
 }
 
 template <BookContainerLike T>
