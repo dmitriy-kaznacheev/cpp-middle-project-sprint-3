@@ -62,7 +62,10 @@ auto getTopNBy(BookDatabase<T> &cont, size_t count, C cmp) {
 
     {
         auto mid = std::next(cont.begin(), count);
-        std::partial_sort(cont.begin(), mid, cont.end(), cmp);
+        auto inv_cmp = [cmp](auto &&lhs, auto &&rhs) {
+            return !cmp(std::forward<decltype(lhs)>(lhs), std::forward<decltype(rhs)>(rhs));
+        };
+        std::partial_sort(cont.begin(), mid, cont.end(), inv_cmp);
     }
 
     auto mid = std::next(cont.begin(), count);
