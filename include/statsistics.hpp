@@ -9,42 +9,43 @@
 #include "book_database.hpp"
 #include "heterogeneous_lookup.hpp"
 
+#include <boost/container/flat_map.hpp>
+
 #include <print>
 
 namespace bookdb {
 
 template <BookContainerLike T, typename Comparator = TransparentStringLess>
 auto buildAuthorHistogramFlat(const BookDatabase<T> &cont, Comparator comp = {}) {
-    std::flat_map<std::string_view, size_t, Comparator> hist{comp};
+    boost::container::flat_map<std::string_view, size_t, Comparator> hist{comp};
     std::for_each(cont.cbegin(), cont.cend(), [&hist](const auto &book) { ++hist[book.author]; });
     return hist;
 }
 
-template <BookContainerLike T, typename Comparator = TransparentStringLess>
-auto calculateGenreRatings(const BookDatabase<T> &cont, Comparator comp = {}) {
-    std::flat_map<Genre, std::pair<size_t, double>> stats;
-    std::for_each(cont.cbegin(), cont.cend(), [&](const auto &book) {
-        auto &[count, raiting_amount] = stats[book.genre];
-        raiting_amount += book.raiting;
+template <BookIterator It, BookSentinel<It> Sent, typename Comparator = TransparentStringLess>
+auto calculateGenreRatings(const It first, const Sent last, Comparator comp = {}) {
+    boost::container::flat_map<Genre, std::pair<size_t, double>> stats;
+    std::for_each(first, last, [&](const auto &book) {
+        auto &[count, rating_amount] = stats[book.genre];
+        rating_amount += book.rating;
         ++count;
     });
 
-    std::flat_map<std::string_view, double> hist{comp};
+    boost::container::flat_map<std::string_view, double, Comparator> hist{comp};
     std::for_each(stats.cbegin(), stats.cend(), [&hist](const auto &pair) {
         const auto &[genre, stat] = pair;
-        const auto &[count, raiting_amount] = stat;
+        const auto &[count, rating_amount] = stat;
         const auto ganre_str = GenreToString(genre);
-        hist[ganre_str] = raiting_amount / count;
+        hist[ganre_str] = rating_amount / count;
     });
 
     return hist;
 }
 
-template <BookContainerLike T>
-double calculateAverageRating(const BookDatabase<T> &cont) {
-    auto raiting_amount = std::reduce(cont.cbegin(), cont.cend(), 0.0,
-                                      [](auto result, const auto &book) { return result + book.raiting; });
-    return raiting_amount / cont.size();
+template <BookContainerLike T, typename BinaryOp = TransparentRatingSum>
+double calculateAverageRating(const BookDatabase<T> &cont, BinaryOp op = {}) {
+    auto rating_amount = std::reduce(cont.cbegin(), cont.cend(), 0.0, op);
+    return rating_amount / cont.size();
 }
 
 template <BookContainerLike T>
@@ -70,3 +71,39 @@ auto getTopNBy(BookDatabase<T> &cont, size_t count, C cmp) {
 }
 
 }  // namespace bookdb
+
+namespace std {
+
+template <>
+struct formatter<boost::container::flat_map<std::string_view, std::size_t, bookdb::TransparentStringLess>> {
+    template <typename FormatContext>
+    auto format(const boost::container::flat_map<std::string_view, std::size_t, bookdb::TransparentStringLess> &hist,
+                FormatContext &fc) const {
+        for (const auto &[key, val] : hist) {
+            format_to(fc.out(), "{:30} |{}\n", key, std::string(val, '='));
+        }
+        return fc.out();
+    }
+
+    constexpr auto parse(format_parse_context &ctx) {
+        return ctx.begin();  // Просто игнорируем пользовательский формат
+    }
+};
+
+template <>
+struct formatter<boost::container::flat_map<std::string_view, double, bookdb::TransparentStringLess>> {
+    template <typename FormatContext>
+    auto format(const boost::container::flat_map<std::string_view, double, bookdb::TransparentStringLess> &hist,
+                FormatContext &fc) const {
+        for (const auto &[key, val] : hist) {
+            format_to(fc.out(), "{}: {:.3}\n", key, val);
+        }
+        return fc.out();
+    }
+
+    constexpr auto parse(format_parse_context &ctx) {
+        return ctx.begin();  // Просто игнорируем пользовательский формат
+    }
+};
+
+}  // namespace std

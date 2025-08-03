@@ -26,7 +26,7 @@ struct LessByRating {
     constexpr bool operator()(const Book &lhs, const Book &rhs) const { return lhs.rating < rhs.rating; }
 };
 
-struct LessByReadCount {
+struct LessByPopularity {
     constexpr bool operator()(const Book &lhs, const Book &rhs) const { return lhs.read_count < rhs.read_count; }
 };
 
