@@ -44,12 +44,7 @@ TEST(BookDataBaseTest, push_back) {
     db.push_back(book);
 
     EXPECT_EQ(db.size(), 1);
-    EXPECT_EQ(db.back().title, book.title);
-    EXPECT_EQ(db.back().author, book.author);
-    EXPECT_EQ(db.back().year, book.year);
-    EXPECT_EQ(db.back().genre, book.genre);
-    EXPECT_EQ(db.back().rating, book.rating);
-    EXPECT_EQ(db.back().read_count, book.read_count);
+    EXPECT_EQ(db.back(), book);
 }
 
 TEST(BookDataBaseTest, emplace_back) {
@@ -58,12 +53,7 @@ TEST(BookDataBaseTest, emplace_back) {
     db.emplace_back(book.title, book.author, book.year, book.genre, book.rating, book.read_count);
 
     EXPECT_EQ(db.size(), 1);
-    EXPECT_EQ(db.back().title, book.title);
-    EXPECT_EQ(db.back().author, book.author);
-    EXPECT_EQ(db.back().year, book.year);
-    EXPECT_EQ(db.back().genre, book.genre);
-    EXPECT_EQ(db.back().rating, book.rating);
-    EXPECT_EQ(db.back().read_count, book.read_count);
+    EXPECT_EQ(db.back(), book);
 }
 
 TEST(BookDataBaseTest, duplication_of_authors) {

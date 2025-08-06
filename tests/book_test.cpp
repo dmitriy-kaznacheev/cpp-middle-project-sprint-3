@@ -57,13 +57,7 @@ TEST(BookTest, create_using_string) {
     auto read_count = test::sample_book.read_count;
 
     const auto book = Book{title, author, year, genre, rating, read_count};
-
-    EXPECT_EQ(book.title, test::sample_book.title);
-    EXPECT_EQ(book.author, test::sample_book.author);
-    EXPECT_EQ(book.year, test::sample_book.year);
-    EXPECT_EQ(book.genre, test::sample_book.genre);
-    EXPECT_EQ(book.rating, test::sample_book.rating);
-    EXPECT_EQ(book.read_count, test::sample_book.read_count);
+    EXPECT_EQ(book, test::sample_book);
 }
 
 TEST(BookTest, create_using_enum) {
@@ -75,11 +69,5 @@ TEST(BookTest, create_using_enum) {
     auto read_count = test::sample_book.read_count;
 
     const auto book = Book{title, author, year, genre, rating, read_count};
-
-    EXPECT_EQ(book.title, test::sample_book.title);
-    EXPECT_EQ(book.author, test::sample_book.author);
-    EXPECT_EQ(book.year, test::sample_book.year);
-    EXPECT_EQ(book.genre, test::sample_book.genre);
-    EXPECT_EQ(book.rating, test::sample_book.rating);
-    EXPECT_EQ(book.read_count, test::sample_book.read_count);
+    EXPECT_EQ(book, test::sample_book);
 }
